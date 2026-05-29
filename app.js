@@ -2,40 +2,68 @@ const apikey = "ae39efc61803b842eae39e64c18fea58";
 const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric";
 const serin = document.querySelector(".search input");
 const serbtn = document.querySelector(".search button");
+navigator.geolocation.getCurrentPosition(
+  async (position) => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const res = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apikey}&units=metric`,
+    );
+    const data = await res.json();
+    console.log(data);
+    console.log("City:", data.name);
+    console.log("to check");
+    check(data.name);
+    console.log("ok fun checked");
+  },
+  (error) => {
+    console.log(error.message);
+  },
+);
 
 async function check(city) {
+  if (!city) return;
   try {
-    const res = await fetch(`${apiurl}&q=${encodeURIComponent(city)}&appid=${apikey}`);
-    if (!res.ok){
+    const res = await fetch(
+      `${apiurl}&q=${encodeURIComponent(city)}&appid=${apikey}`,
+    );
+    if (!res.ok) {
       alert("City not found or API issue");
       throw new Error("City not found or API issue");
-    } 
+    }
 
     const whdata = await res.json();
     console.log(whdata);
 
-
     document.querySelector(".cityname").textContent = whdata.name;
     document.querySelector(".short").textContent = whdata.weather[0].main;
     document.querySelector(".blocker").textContent = ":";
-    document.querySelector(".tempa").textContent =  Math.round(whdata.main.temp) + "°C";
-    document.querySelector(".feel").textContent = (whdata.main.feels_like) + "°C";
-    document.querySelector("#minTemp").textContent = Math.round(whdata.main.temp_min -2) + "°C";
-    document.querySelector("#maxTemp").textContent =(whdata.main.temp_max + 3) + "°C";
-    document.querySelector("#humidVal").textContent = Math.round(whdata.main.humidity) + " %"
-    document.querySelector("#windVal").textContent = (whdata.wind.speed) + " m/s"
-    document.querySelector("#presVal").textContent = Math.round(whdata.main.pressure) + " hpa"
-    document.querySelector("#visibVal").textContent = (whdata.visibility) + " m"
-    document.querySelector("#riseVal").textContent = formatTime(whdata.sys.sunrise, whdata.timezone);
-    document.querySelector("#setVal").textContent = formatTime(whdata.sys.sunset, whdata.timezone);
+    document.querySelector(".tempa").textContent =
+      Math.round(whdata.main.temp) + "°C";
+    document.querySelector(".feel").textContent = whdata.main.feels_like + "°C";
+    document.querySelector("#minTemp").textContent =
+      Math.round(whdata.main.temp_min - 2) + "°C";
+    document.querySelector("#maxTemp").textContent =
+      whdata.main.temp_max + 3 + "°C";
+    document.querySelector("#humidVal").textContent =
+      Math.round(whdata.main.humidity) + " %";
+    document.querySelector("#windVal").textContent = whdata.wind.speed + " m/s";
+    document.querySelector("#presVal").textContent =
+      Math.round(whdata.main.pressure) + " hpa";
+    document.querySelector("#visibVal").textContent = whdata.visibility + " m";
+    document.querySelector("#riseVal").textContent = formatTime(
+      whdata.sys.sunrise,
+      whdata.timezone,
+    );
+    document.querySelector("#setVal").textContent = formatTime(
+      whdata.sys.sunset,
+      whdata.timezone,
+    );
     whimg(whdata.weather[0].id);
-
-
   } catch (err) {
     console.error(err.message);
   }
 }
-
 
 function formatTime(unix, timezone) {
   const date = new Date((unix + timezone) * 1000);
@@ -43,10 +71,9 @@ function formatTime(unix, timezone) {
     timeZone: "UTC",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: true
+    hour12: true,
   });
 }
-
 
 function whimg(id) {
   const img = document.getElementById("weatherPic");
@@ -86,16 +113,14 @@ function whimg(id) {
   }
 }
 
-
-
 serin.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-        check(serin.value.trim());
-        serin.value = "";
-    }
+  if (e.key === "Enter") {
+    check(serin.value.trim());
+    serin.value = "";
+  }
 });
 
-serbtn.addEventListener("click",()=>{
+serbtn.addEventListener("click", () => {
   check(serin.value.trim());
   serin.value = "";
-})
+});
